@@ -1,0 +1,83 @@
+index.html
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b18">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b18;color:#69caff;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;display:flex;
+ align-items:center;justify-content:center;
+}
+main{width:90%;max-width:430px}
+h1{letter-spacing:9px;font-size:35px}
+.small{letter-spacing:4px;color:#438bbd;font-size:11px}
+.reactor{
+ width:205px;height:205px;border-radius:50%;
+ border:3px solid #188eff;
+ margin:35px auto;display:grid;place-items:center;
+ box-shadow:0 0 25px #087cff,inset 0 0 30px #087cff;
+ animation:pulse 3s infinite;
+}
+.core{
+ width:115px;height:115px;border-radius:50%;
+ border:3px solid #72d9ff;
+ background:radial-gradient(#b8f5ff,#087cff 45%,#06162b 75%);
+ box-shadow:0 0 35px #168cff;
+}
+@keyframes pulse{
+ 50%{box-shadow:0 0 45px #168cff,inset 0 0 40px #168cff}
+}
+button{
+ background:#087cff;color:white;border:1px solid #65caff;
+ border-radius:30px;padding:15px 28px;
+ font-size:16px;margin:8px;
+}
+#answer{color:#d5efff;line-height:1.6;min-height:65px;margin:20px 0}
+</style>
+</head>
+<body>
+<main>
+ <div class="small">STARK TECHNOLOGY SYSTEMS</div>
+ <h1>J.A.R.V.I.S.</h1>
+ <div class="small">PERSONAL AI ASSISTANT</div>
+ <div class="reactor"><div class="core"></div></div>
+ <div id="status">SISTEMAS EN ESPERA</div>
+ <div id="answer">Buenos días, señor. Estoy preparado.</div>
+ <button onclick="listen()">🎙 HABLAR</button>
+ <button onclick="speak()">🔊 RESPUESTA</button>
+</main>
+<script>
+function speak(){
+ const msg=new SpeechSynthesisUtterance("Buenos días, señor. Sistemas JARVIS preparados.");
+ msg.lang="es-ES";
+ msg.rate=0.88;
+ speechSynthesis.speak(msg);
+}
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+ document.getElementById("answer").textContent="El reconocimiento de voz no está disponible en este navegador.";
+ return;
+ }
+ const r=new SR();
+ r.lang="es-ES";
+ r.onstart=()=>document.getElementById("status").textContent="ESCUCHANDO...";
+ r.onresult=e=>{
+ const words=e.results[0][0].transcript;
+ document.getElementById("answer").textContent="He escuchado: "+words;
+ document.getElementById("status").textContent="ESPERANDO ORDEN";
+ };
+ r.onerror=()=>document.getElementById("status").textContent="ERROR DE VOZ";
+ r.onend=()=>document.getElementById("status").textContent="SISTEMAS EN ESPERA";
+ r.start();
+}
+</script>
+</body>
+</html>
